@@ -1,0 +1,69 @@
+# Econ View
+
+Aplicación PHP 8.2/Python para investigación con datos económicos, orientada
+inicialmente a Bolivia.
+
+## Configuración local
+
+1. Cree la base de datos `econ_view` y ejecute
+   `database/migrations/001_initial_schema.sql`.
+2. Copie `.env.example` como `.env`.
+3. Genere una `APP_KEY` aleatoria y configure `DB_*` sin publicar secretos.
+4. Configure Apache para que `public/` sea el directorio público. Para XAMPP con
+   instalación en `htdocs`, use `http://localhost/Econ_View/public`.
+
+El directorio `storage/` debe permanecer fuera del acceso público. `public/`
+contiene el único front controller y los recursos estáticos públicos.
+
+## Interfaz
+
+La interfaz utiliza Bootstrap 5.3.3 y Bootstrap Icons 1.11.3 con recursos
+locales, conservando los colores propios de la aplicación. La cuadrícula y las
+utilidades de Bootstrap adaptan las páginas a distintos tamaños de pantalla.
+Las tablas anchas se desplazan horizontalmente en pantallas pequeñas.
+En pantallas pequeñas, la navegación se abre y cierra con el botón de menú.
+
+Los recursos necesarios ya están en `public/assets/vendor/`. Para regenerarlos
+tras instalar Node.js y npm, ejecute `npm install` y `npm run build:assets`.
+No es necesario Node.js para ejecutar la aplicación.
+
+## Requisitos documentales
+
+El alcance funcional y el modelo de datos de la etapa 1 se describen en
+`docs/requirements-and-data-model.md`.
+
+## Autenticación y autorización
+
+Las rutas protegidas aplican middleware de `app/Middleware`. `Authenticate`
+recarga en cada solicitud el estado, los roles y los permisos del usuario;
+`RequirePermission` aplica las capacidades definidas en `role_permissions`.
+Todas las rutas mutables pasan por la protección CSRF global del router.
+
+## Primer administrador
+
+Desde la raíz, cree la cuenta administrativa inicial mediante:
+
+```bash
+php scripts/create-admin.php "Nombre" "admin@example.com" "contraseña-segura"
+```
+
+Use una contraseña propia de al menos 12 caracteres. Borre el historial de la
+terminal si en su entorno conserva los argumentos de proceso. Las cuentas
+posteriores pueden crearse desde Administración.
+
+## Usuarios de prueba
+
+En desarrollo, cree o restablezca las cuentas de prueba con:
+
+```bash
+php scripts/create-test-users.php
+```
+
+Credenciales de desarrollo:
+
+- `admin.test@econview.local` / `user123`: administrador.
+- `user.test@econview.local` / `user123`: investigador (`researcher`).
+
+El script no se ejecuta fuera de `APP_ENV=development`. Elimine estas cuentas
+antes de desplegar la aplicación.
+

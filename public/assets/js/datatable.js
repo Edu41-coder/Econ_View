@@ -1,0 +1,14 @@
+'use strict';
+
+document.querySelectorAll('[data-table]').forEach((table) => {
+    table.setAttribute('data-ready', 'true');
+});
+
+document.querySelectorAll('[data-confirm]').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+        if (!window.confirm(form.dataset.confirm)) {
+            event.preventDefault();
+        }
+    });
+});
+

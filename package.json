@@ -1,0 +1,12 @@
+{
+  "name": "econ-view-assets",
+  "private": true,
+  "scripts": {
+    "build:assets": "node scripts/copy-bootstrap-assets.js"
+  },
+  "dependencies": {
+    "@popperjs/core": "2.11.8",
+    "bootstrap": "5.3.3",
+    "bootstrap-icons": "1.11.3"
+  }
+}

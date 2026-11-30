@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Core\Env;
+
+return [
+    'name' => Env::get('APP_NAME', 'Econ View'),
+    'env' => Env::get('APP_ENV', 'production'),
+    'debug' => Env::bool('APP_DEBUG', false),
+    'url' => rtrim(Env::get('APP_URL', 'http://localhost'), '/'),
+    'key' => Env::get('APP_KEY', ''),
+    'locale' => Env::get('APP_LOCALE', 'es'),
+    'python_binary' => Env::get('PYTHON_BINARY', 'python'),
+    'python_timeout' => Env::int('PYTHON_TIMEOUT', 120),
+    'max_upload_mb' => Env::int('MAX_UPLOAD_MB', 25),
+];
+
