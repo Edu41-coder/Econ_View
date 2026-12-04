@@ -6,7 +6,9 @@ inicialmente a Bolivia.
 ## Configuración local
 
 1. Cree la base de datos `econ_view` y ejecute
-   `database/migrations/001_initial_schema.sql`.
+   `database/migrations/001_initial_schema.sql` y después
+   `002_folders.sql`, `003_folder_permission.sql`, `004_admin_datasets.sql`,
+   `005_admin_cleaning.sql`, `006_admin_sharing.sql` y `007_search.sql`.
 2. Copie `.env.example` como `.env`.
 3. Genere una `APP_KEY` aleatoria y configure `DB_*` sin publicar secretos.
 4. Configure Apache para que `public/` sea el directorio público. Para XAMPP con
@@ -67,3 +69,10 @@ Credenciales de desarrollo:
 El script no se ejecuta fuera de `APP_ENV=development`. Elimine estas cuentas
 antes de desplegar la aplicación.
 
+## Componentes de Python
+
+La limpieza de Excel y los gráficos necesitan estas bibliotecas (Ubuntu):
+
+```
+sudo apt install --no-install-recommends python3-openpyxl python3-xlrd python3-matplotlib
+```

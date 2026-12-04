@@ -2,6 +2,7 @@
 
 use App\Core\Security;
 use App\Core\Auth;
+use App\Core\Lang;
 
 ?>
 <header class="topbar">
@@ -19,6 +20,26 @@ use App\Core\Auth;
                         <span class="nav-icon icon-home" aria-hidden="true"></span>Inicio
                     </a>
                     <?php if ($user !== null): ?>
+                        <?php if (Auth::hasPermission('folders.manage')): ?>
+                            <a class="d-inline-flex align-items-center gap-1 py-2" href="<?= Security::escape(Security::url('/folders')) ?>">
+                                <span class="nav-icon icon-folder" aria-hidden="true"></span><?= Security::escape(Lang::get('folders.title')) ?>
+                            </a>
+                        <?php endif; ?>
+                        <?php if (Auth::hasPermission('projects.manage')): ?>
+                            <a class="d-inline-flex align-items-center gap-1 py-2" href="<?= Security::escape(Security::url('/projects')) ?>">
+                                <span class="nav-icon icon-users" aria-hidden="true"></span><?= Security::escape(Lang::get('projects.title')) ?>
+                            </a>
+                        <?php endif; ?>
+                        <?php if (Auth::hasPermission('datasets.view_shared')): ?>
+                            <a class="d-inline-flex align-items-center gap-1 py-2" href="<?= Security::escape(Security::url('/shared')) ?>">
+                                <span class="nav-icon icon-file" aria-hidden="true"></span><?= Security::escape(Lang::get('sharing.with_me')) ?>
+                            </a>
+                        <?php endif; ?>
+                        <?php if (Auth::hasPermission('datasets.manage')): ?>
+                            <a class="d-inline-flex align-items-center gap-1 py-2" href="<?= Security::escape(Security::url('/search')) ?>">
+                                <?= Security::escape(Lang::get('search.title')) ?>
+                            </a>
+                        <?php endif; ?>
                         <?php if (Auth::hasPermission('users.view')): ?>
                             <a class="d-inline-flex align-items-center gap-1 py-2" href="<?= Security::escape(Security::url('/admin')) ?>">
                                 <span class="nav-icon icon-users" aria-hidden="true"></span>Administración

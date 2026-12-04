@@ -25,11 +25,6 @@ A nivel usuarios
 como roles habra un rol de admin que tendra las operaciones CRUD sobre los otros usuarios normales 
 (investigadores)
 
-Antes de comenzar verifica que esta estrucutura es segura y compatible con la utilizacion de un 
-archivo .env
 
 
-si si propon un plan de accion por etapas para dessarollarla y dejame validarlo antes de empezar
-si tienes alguna pregunta en relacion a todo lo anterior formulamela antes de 
-comenzar a escribir el codigo 
 

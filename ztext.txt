@@ -1,0 +1,13 @@
+http://localhost/Econ_View/public
+
+admin.test@econview.local
+user.test@econview.local
+
+user123
+
+git add .
+git commit -m "Imagen del titulo mas pequena"
+git push
+
+para visualizacion instalar en terminal
+sudo apt install --no-install-recommends python3-matplotlib python3-openpyxl python3-xlrd

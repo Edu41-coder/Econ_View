@@ -1,37 +1,59 @@
 <?php
 
 use App\Core\Auth;
+use App\Core\Lang;
+use App\Core\Security;
 
 ?>
 <section class="hero">
-    <p class="eyebrow">Investigación económica de Bolivia</p>
-    <h1>Panel de investigación</h1>
-    <?php if (!Auth::check()): ?>
-        <p>
-            La base MVC segura y el control de acceso están listos. Inicia sesión
-            para gestionar los datos de investigación.
-        </p>
-    <?php endif; ?>
+    <p class="eyebrow"><?= Security::escape(Lang::get('home.eyebrow')) ?></p>
+    <h1><?= Security::escape(Lang::get('home.heading')) ?></h1>
 </section>
 
-<section class="row g-3" aria-label="Resumen">
-    <div class="col-12 col-sm-6 col-lg-4">
-        <article class="card">
-            <span class="metric" data-count="0">0</span>
-            <h2>Conjuntos de datos</h2>
-        </article>
-    </div>
-    <div class="col-12 col-sm-6 col-lg-4">
-        <article class="card">
-            <span class="metric" data-count="0">0</span>
-            <h2>Proyectos</h2>
-        </article>
-    </div>
-    <div class="col-12 col-sm-6 col-lg-4">
-        <article class="card">
-            <span class="metric" data-count="7">0</span>
-            <h2>Fuentes planificadas</h2>
-        </article>
-    </div>
+<section class="row g-3" aria-label="<?= Security::escape(Lang::get('home.summary')) ?>">
+    <?php foreach ($cards as $card): ?>
+        <div class="col-12 col-sm-6 col-lg-4">
+            <article class="card">
+                <span class="metric"><?= (int) $card['count'] ?></span>
+                <h2><a href="<?= Security::escape(Security::url($card['url'])) ?>"><?= Security::escape($card['label']) ?></a></h2>
+            </article>
+        </div>
+    <?php endforeach; ?>
 </section>
 
+<?php if ($canManage): ?>
+    <section class="card mt-3" aria-labelledby="recentTitle">
+        <h2 class="mb-2" id="recentTitle"><?= Security::escape(Lang::get('home.recent')) ?></h2>
+        <?php if ($recent === []): ?>
+            <p class="mb-0"><?= Security::escape(Lang::get('home.empty')) ?>
+                <a href="<?= Security::escape(Security::url('/folders')) ?>"><?= Security::escape(Lang::get('home.upload')) ?></a></p>
+        <?php else: ?>
+            <div class="table-wrap">
+                <table>
+                    <tbody>
+                        <?php foreach ($recent as $dataset): ?>
+                            <tr>
+                                <td class="text-break"><a href="<?= Security::escape(Security::url('/datasets/' . $dataset['id'])) ?>"><?= Security::escape($dataset['title']) ?></a></td>
+                                <td><?= Security::escape(date('d/m/Y', (int) strtotime($dataset['updated_at']))) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+    </section>
+<?php endif; ?>
+
+<?php if (Auth::check()): ?>
+    <section class="card mt-3" aria-labelledby="assistantTitle">
+        <h2 id="assistantTitle"><?= Security::escape(Lang::get('assistant.title')) ?></h2>
+        <p class="mt-2"><?= Security::escape(Lang::get('assistant.help')) ?></p>
+        <p class="mb-1"><strong><?= Security::escape(Lang::get('assistant.example_label')) ?></strong></p>
+        <blockquote class="border-start border-3 ps-3 user-select-all"><?= Security::escape(Lang::get('assistant.example')) ?></blockquote>
+        <div>
+            <a class="button" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">
+                <?= Security::escape(Lang::get('assistant.open')) ?><span class="visually-hidden"><?= Security::escape(Lang::get('assistant.new_tab')) ?></span>
+            </a>
+        </div>
+    </section>
+<?php endif; ?>

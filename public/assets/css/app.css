@@ -79,6 +79,48 @@ a {
     --icon: url("../vendor/bootstrap-icons/people.svg");
 }
 
+.icon-folder {
+    --icon: url("../img/folder.svg");
+}
+
+.folder-tree ul {
+    list-style: none;
+    margin: 0;
+    padding-left: 0.9rem;
+}
+
+.folder-tree a {
+    display: block;
+    overflow-wrap: anywhere;
+    padding-block: 0.2rem;
+    text-decoration: none;
+}
+
+.folder-tree a[aria-current] {
+    font-weight: 700;
+}
+
+.icon-file {
+    --icon: url("../img/file.svg");
+}
+
+.drop-over {
+    outline: 2px dashed var(--primary);
+}
+
+.confirm-modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.8rem;
+    padding: 1.5rem;
+}
+
+.confirm-modal h2 {
+    color: var(--primary);
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
 .icon-login {
     --icon: url("../vendor/bootstrap-icons/box-arrow-in-right.svg");
 }
@@ -317,3 +359,38 @@ td {
     gap: 1rem;
 }
 
+
+.chart-figure {
+    margin: 1rem 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+}
+
+.form-check .form-check-input[type="checkbox"] {
+    min-height: 0;
+    width: 1em;
+    height: 1em;
+    padding: 0;
+    border-radius: .25em;
+}
+
+.form-check .form-check-input:checked {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+
+.data-label {
+    display: inline-block;
+    padding: 0 .6em;
+    border: 1px solid var(--border);
+    border-radius: 1em;
+    color: var(--muted);
+    font-size: .85rem;
+    white-space: nowrap;
+}
+
+.data-label-shared,
+.data-label-project {
+    border-color: var(--primary);
+    color: var(--primary);
+}

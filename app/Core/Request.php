@@ -44,6 +44,29 @@ final class Request
         return $_POST[$key] ?? $default;
     }
 
+    /** @return list<array{name: string, tmp_name: string, error: int, size: int}> */
+    public function files(string $key): array
+    {
+        $upload = $_FILES[$key] ?? null;
+        if (!is_array($upload) || !is_array($upload['name'])) {
+            return [];
+        }
+        $files = [];
+        foreach ($upload['name'] as $index => $name) {
+            if (!is_string($name) || $upload['error'][$index] === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+            $files[] = [
+                'name' => $name,
+                'tmp_name' => $upload['tmp_name'][$index],
+                'error' => $upload['error'][$index],
+                'size' => $upload['size'][$index],
+            ];
+        }
+
+        return $files;
+    }
+
     public function parameter(string $key, mixed $default = null): mixed
     {
         return $this->routeParameters[$key] ?? $default;

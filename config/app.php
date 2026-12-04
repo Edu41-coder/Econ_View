@@ -14,5 +14,7 @@ return [
     'python_binary' => Env::get('PYTHON_BINARY', 'python'),
     'python_timeout' => Env::int('PYTHON_TIMEOUT', 120),
     'max_upload_mb' => Env::int('MAX_UPLOAD_MB', 25),
+    'max_import_rows' => Env::int('MAX_IMPORT_ROWS', 200000),
+    'max_import_sheets' => Env::int('MAX_IMPORT_SHEETS', 20),
 ];
 
