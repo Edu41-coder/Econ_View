@@ -94,7 +94,7 @@ final class PythonRunner
             throw self::error('internal');
         }
         if (isset($data['error'])) {
-            $known = ['library', 'too_large', 'empty', 'nothing_left', 'not_numeric', 'matplotlib', 'too_many', 'no_data'];
+            $known = ['library', 'too_large', 'empty', 'nothing_left', 'not_numeric', 'matplotlib', 'too_many', 'no_data', 'content', 'no_table'];
             if ($data['error'] === 'internal') {
                 error_log('Python: ' . preg_replace('/\W/', '', (string) ($data['kind'] ?? '')));
             }

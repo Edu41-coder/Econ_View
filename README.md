@@ -8,10 +8,13 @@ inicialmente a Bolivia.
 1. Cree la base de datos `econ_view` y ejecute
    `database/migrations/001_initial_schema.sql` y después
    `002_folders.sql`, `003_folder_permission.sql`, `004_admin_datasets.sql`,
-   `005_admin_cleaning.sql`, `006_admin_sharing.sql` y `007_search.sql`.
+   `005_admin_cleaning.sql`, `006_admin_sharing.sql`, `007_search.sql` y
+   `010_documents.sql` (las migraciones 008 y 009 son solo del chat).
 2. Copie `.env.example` como `.env`.
 3. Genere una `APP_KEY` aleatoria y configure `DB_*` sin publicar secretos.
-4. Configure Apache para que `public/` sea el directorio público. Para XAMPP con
+4. Instale las librerías con Composer: `composer install --no-dev` (crea `vendor/`,
+   fuera de git; hoy solo `league/commonmark`, para mostrar los documentos Markdown).
+5. Configure Apache para que `public/` sea el directorio público. Para XAMPP con
    instalación en `htdocs`, use `http://localhost/Econ_View/public`.
 
 El directorio `storage/` debe permanecer fuera del acceso público. `public/`
@@ -33,6 +36,9 @@ No es necesario Node.js para ejecutar la aplicación.
 
 El alcance funcional y el modelo de datos de la etapa 1 se describen en
 `docs/requirements-and-data-model.md`.
+
+El manual para las personas que usan la aplicación está en
+[`docs/manual-de-uso.md`](docs/manual-de-uso.md).
 
 ## Autenticación y autorización
 

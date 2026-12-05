@@ -89,13 +89,44 @@ Reglas comunes:
   otro país. Los conjuntos sin país también aparecen al buscar Bolivia.
 - El propietario indica el país, los años y la fuente de cada conjunto. Cada
   usuario solo encuentra los conjuntos a los que tiene acceso.
-- La primera entrega admite CSV, XLS y XLSX; los demás formatos llegarán después.
+- Ya se admiten CSV, XLS, XLSX, JSON, XML y SQL; Parquet llegará después. De un
+  SQL con varias tablas se usa la que tiene más filas.
 - Se validará extensión, MIME real, tamaño máximo y número máximo de filas/hojas.
 - Los archivos SQL se procesarán como datos exportados, no se ejecutarán
   directamente sobre la base de datos principal.
 - La ingestión conserva el archivo original y crea un perfil técnico.
 - Cada importación produce un trabajo con estado y mensajes auditables.
 - El contenido se almacena en `storage/`, nunca bajo `public/`.
+
+#### Documentos y ZIP
+
+- Además de los datos, se suben documentos: PDF, texto (`.txt`), Markdown
+  (`.md`), Python (`.py`) y cuadernos de Jupyter (`.ipynb`), hasta
+  `DOCUMENT_MAX_MB` cada uno (migración `010_documents.sql`). Se comprueba que
+  el contenido corresponde a la extensión.
+- Los documentos nunca se ejecutan, ni en la aplicación ni con Claude. Se leen en
+  la página `/documents/{id}` en solo lectura: el texto se escapa, el Markdown
+  (`.md` y celdas de texto de los cuadernos) se muestra con formato sin HTML,
+  imágenes ni enlaces peligrosos y, de un
+  cuaderno, se muestran sus celdas, las salidas de texto y las imágenes PNG o
+  JPEG guardadas; las salidas HTML o JavaScript se descartan. Un PDF se abre en el
+  visor del navegador o se descarga.
+- Un documento es de su propietario y está en una de sus carpetas. Puede ligarse
+  a un conjunto propio: quien puede ver el conjunto también puede leer el
+  documento. También puede ponerse en un proyecto o compartirse por correo; en
+  ambos casos solo se lee y se descarga. Va a la papelera como los conjuntos y
+  cuenta para la misma cuota.
+- Un ZIP subido se descomprime: las tablas se importan como conjuntos y los
+  documentos como documentos, en subcarpetas como las del ZIP. Se ignoran los
+  archivos de otros tipos, cifrados, enlaces simbólicos, rutas absolutas o con
+  `..` y los ZIP dentro del ZIP. Límites: `ZIP_MAX_FILES` archivos y `ZIP_MAX_MB`
+  descomprimidos, contados también al extraer.
+- Una carpeta, o «Mis datos» entera, se descarga en ZIP con sus subcarpetas: la
+  versión en uso de cada conjunto (y, si se marca, todas sus versiones), los
+  documentos y un `LEEME.txt` con la procedencia de cada conjunto. Solo incluye
+  lo que es del usuario y no pasa de `ZIP_MAX_MB`.
+- También se descarga solo lo que se marca en la tabla de una carpeta: subcarpetas
+  (con todo su contenido), conjuntos y documentos de esa carpeta.
 
 ### 2.5 Limpieza de datos
 
@@ -115,8 +146,12 @@ Antes de ejecutar cambios, el usuario recibirá una propuesta que permita:
 - conservar o eliminar duplicados;
 - indicar un umbral de columnas para supresión.
 
-El resultado se guarda como CSV en UTF-8. En un Excel se limpia la primera hoja
-con datos. El propietario puede descargar cualquier versión o volver a usarla.
+El resultado se guarda como CSV en UTF-8. Un Excel con varias hojas con datos
+se usa como una sola tabla: las hojas se apilan, las columnas con el mismo título
+se juntan y una primera columna «Hoja» indica de dónde viene cada fila (perfil
+`combined`). Los Excel importados antes de este cambio siguen usando solo la
+primera hoja con datos hasta que se vuelvan a importar. El propietario puede
+descargar cualquier versión o volver a usarla.
 
 No se aplicará ninguna limpieza irreversible sin confirmación. Cada operación
 confirmada crea una versión nueva; la versión anterior continúa disponible.
@@ -202,6 +237,9 @@ deberá mostrar su razón técnica.
   rango de años y estado.
 - `dataset_shares`: acceso explícito a usuarios fuera del proyecto.
 - `dataset_versions`: archivos versionados, origen, perfil y checksums.
+- `documents`: documentos de un propietario, con su carpeta, su proyecto y el
+  conjunto propio al que están ligados (opcionales), formato y checksum.
+- `document_shares`: lectura de un documento por personas concretas.
 
 Un conjunto puede pertenecer a un proyecto o quedar fuera de él. La versión
 actual se referencia desde el conjunto; la primera versión representa el

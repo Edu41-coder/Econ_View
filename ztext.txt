@@ -6,7 +6,7 @@ user.test@econview.local
 user123
 
 git add .
-git commit -m "Imagen del titulo mas pequena"
+git commit -m "Proyectos"
 git push
 
 para visualizacion instalar en terminal

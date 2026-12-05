@@ -9,6 +9,9 @@ import resource
 import statistics
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import formats  # noqa: E402
+
 MISSING = {"", "na", "n/a", "nan", "null", "none", "#n/a", "n.d.", "s/d", "..", "..."}
 MAX_FINDINGS = 200
 POINT = re.compile(r"[+-]?(\d+|\d{1,3}(,\d{3})+)(\.\d+)?([eE][+-]?\d+)?\Z")
@@ -57,18 +60,63 @@ def read_csv(request):
                 yield row
 
 
-def main_sheet(sheets):
-    """La primera hoja con titulos y al menos una fila, como al subir el archivo."""
-    for sheet in sheets:
+SHEET_COLUMN = "Hoja"
+
+
+def main_sheet(sheets, request):
+    """Las hojas con titulos y al menos una fila. Sin combine_sheets, solo la primera (conjuntos antiguos)."""
+    found = []
+    total = 0
+    for name, sheet in sheets:
         rows = []
         for row in sheet:
             row = [cell_text(value) for value in row]
             if any(value != "" for value in row):
                 rows.append(row)
+                total += 1
+                if total > request["max_rows"] + len(found) + 1:
+                    raise Problem("too_large")
         if len(rows) > 1:
             width = max(max(i for i, v in enumerate(row) if v != "") for row in rows) + 1
-            return [row[:width] for row in rows]
-    raise Problem("empty")
+            rows = [row[:width] for row in rows]
+            if not request.get("combine_sheets"):
+                return rows
+            found.append((str(name), rows))
+        else:
+            total -= len(rows)
+    if not found:
+        raise Problem("empty")
+    if len(found) == 1:
+        return found[0][1]
+    return combine_sheets(found)
+
+
+def combine_sheets(found):
+    """Apila las hojas en una tabla. Las columnas con el mismo titulo se juntan; la primera dice de que hoja viene la fila."""
+    header, places, layouts = [], {}, []
+    for _, rows in found:
+        seen, layout = {}, []
+        for title in rows[0]:
+            label = title.strip()
+            seen[label] = seen.get(label, 0) + 1
+            key = (label.casefold(), seen[label])
+            if key not in places:
+                places[key] = len(header)
+                header.append(label)
+            layout.append(places[key])
+        layouts.append(layout)
+    taken = {title.casefold() for title in header}
+    column = SHEET_COLUMN
+    while column.casefold() in taken:
+        column += " (origen)"
+    table = [[column] + header]
+    for (name, rows), layout in zip(found, layouts):
+        for row in rows[1:]:
+            values = [""] * len(header)
+            for value, place in zip(row, layout):
+                values[place] = value
+            table.append([name] + values)
+    return table
 
 
 def read_xlsx(request):
@@ -82,7 +130,7 @@ def read_xlsx(request):
         sheet.reset_dimensions()
         return sheet.iter_rows(values_only=True)
 
-    return main_sheet(rows(sheet) for sheet in book.worksheets)
+    return main_sheet(((sheet.title, rows(sheet)) for sheet in book.worksheets), request)
 
 
 def read_xls(request):
@@ -110,13 +158,21 @@ def read_xls(request):
         for index in range(sheet.nrows):
             yield [value(cell) for cell in sheet.row(index)]
 
-    return main_sheet(rows(book.sheet_by_index(i)) for i in range(book.nsheets))
+    names = book.sheet_names()
+    return main_sheet(((names[i], rows(book.sheet_by_index(i))) for i in range(book.nsheets)), request)
 
 
 def load(request):
-    reader = {"csv": read_csv, "xlsx": read_xlsx, "xls": read_xls}[request["format"]]
+    reader = {"csv": read_csv, "xlsx": read_xlsx, "xls": read_xls, "json": formats.read_json,
+              "xml": formats.read_xml, "sql": formats.read_sql}[request["format"]]
     rows = []
-    for row in reader(request):
+    try:
+        source = reader(request)
+    except formats.Unreadable as error:
+        raise Problem(str(error))
+    except RecursionError:
+        raise Problem("content")
+    for row in source:
         rows.append(row)
         if len(rows) > request["max_rows"] + 1 or len(row) > request["max_columns"]:
             raise Problem("too_large")
@@ -162,6 +218,11 @@ def column_style(rows, index):
 def number_text(value, style):
     text = f"{value:.10g}"
     return text.replace(".", ",") if style == "comma" else text
+
+
+def inspect(request, header, rows):
+    return {"rows": len(rows), "columns": len(header), "headers": [name[:200] for name in header],
+            "table": request.get("table", "")[:200], "tables": request.get("tables", 1)}
 
 
 # --- Analisis
@@ -301,7 +362,8 @@ def main():
     request["directory"] = directory
     try:
         header, rows = load(request)
-        result = (analyze if request["operation"] == "analyze" else apply)(request, header, rows)
+        operation = {"inspect": inspect, "analyze": analyze, "apply": apply}[request["operation"]]
+        result = operation(request, header, rows)
     except Problem as problem:
         result = {"error": str(problem)}
     except MemoryError:
